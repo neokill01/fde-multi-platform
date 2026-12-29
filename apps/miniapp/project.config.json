@@ -1,0 +1,8 @@
+{
+  "description": "FDE 组织人员演示",
+  "appid": "touristappid",
+  "projectname": "fde-miniapp",
+  "miniprogramRoot": "./",
+  "compileType": "miniprogram",
+  "setting": {"urlCheck": false, "es6": true}
+}

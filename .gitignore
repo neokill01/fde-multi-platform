@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.turbo/
+target/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.idea/
+.vscode/
+apps/miniapp/config/dev.js
+
+.swc/

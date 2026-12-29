@@ -1,0 +1,26 @@
+{
+  "name": "fde-workspace",
+  "private": true,
+  "packageManager": "pnpm@10.11.0",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": "10.11.0"
+  },
+  "scripts": {
+    "dev:admin": "turbo run dev --filter=admin",
+    "dev:miniapp": "turbo run dev:weapp --filter=miniapp",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "@babel/preset-react": "7.28.5",
+    "@babel/preset-typescript": "7.28.5",
+    "@typescript-eslint/eslint-plugin": "8.33.1",
+    "@typescript-eslint/parser": "8.33.1",
+    "eslint": "8.57.1",
+    "turbo": "2.5.4",
+    "typescript": "5.8.3"
+  }
+}

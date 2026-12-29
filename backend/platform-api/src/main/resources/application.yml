@@ -1,0 +1,9 @@
+server:
+  port: ${API_PORT:8080}
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/platform}
+    username: ${DATABASE_USER:platform}
+    password: ${POSTGRES_PASSWORD}
+  flyway:
+    enabled: true

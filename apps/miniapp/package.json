@@ -1,0 +1,35 @@
+{
+  "name": "miniapp",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "dev:weapp": "taro build --type weapp --watch",
+    "build": "taro build --type weapp"
+  },
+  "dependencies": {
+    "@fde/types": "workspace:*",
+    "@fde/api-client": "workspace:*",
+    "@fde/utils": "workspace:*",
+    "@fde/schemas": "workspace:*",
+    "@fde/business": "workspace:*",
+    "react": "18.3.1",
+    "@tarojs/taro": "4.1.9",
+    "@tarojs/components": "4.1.9",
+    "@tarojs/runtime": "4.1.9",
+    "@tarojs/react": "4.1.9",
+    "@tarojs/plugin-framework-react": "4.1.9",
+    "@tarojs/plugin-platform-weapp": "4.1.9",
+    "@tarojs/webpack5-runner": "4.1.9",
+    "@tarojs/shared": "4.1.9"
+  },
+  "devDependencies": {
+    "@tarojs/cli": "4.1.9",
+    "@types/react": "18.3.20",
+    "webpack": "5.91.0",
+    "less": "4.2.2",
+    "babel-preset-taro": "4.1.9"
+  }
+}
