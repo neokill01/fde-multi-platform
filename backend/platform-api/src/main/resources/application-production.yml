@@ -1,0 +1,21 @@
+spring:
+  config:
+    import: optional:configtree:/run/secrets/
+  flyway:
+    locations: classpath:db/migration
+  main:
+    banner-mode: "off"
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+platform:
+  auth:
+    issuer: ${OIDC_ISSUER_URI}
+    audience: ${JWT_AUDIENCE}
+    wechat-issuer: ${WECHAT_JWT_ISSUER}
+    wechat-app-id: ${WECHAT_APP_ID}
+    private-key-file: ${JWT_PRIVATE_KEY_FILE:/run/secrets/JWT_PRIVATE_KEY}
+    public-key-file: ${JWT_PUBLIC_KEY_FILE:/run/secrets/JWT_PUBLIC_KEY}
+    wechat-secret: ${WECHAT_APP_SECRET}

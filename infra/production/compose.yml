@@ -1,0 +1,104 @@
+name: fde-production
+services:
+  postgres:
+    image: postgres:16.10
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: platform
+      POSTGRES_USER: platform
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+    secrets:
+      - POSTGRES_PASSWORD
+      - DB_APP_PASSWORD
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U platform -d platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/production/Dockerfile.api
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      DATABASE_URL: jdbc:postgresql://postgres:5432/platform
+      DATABASE_USER: platform_app
+      OIDC_ISSUER_URI: ${OIDC_ISSUER_URI:?Set OIDC_ISSUER_URI}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?Set JWT_AUDIENCE}
+      WECHAT_JWT_ISSUER: ${WECHAT_JWT_ISSUER:?Set WECHAT_JWT_ISSUER}
+      WECHAT_APP_ID: ${WECHAT_APP_ID:?Set WECHAT_APP_ID}
+    secrets:
+      - source: DB_APP_PASSWORD
+        target: POSTGRES_PASSWORD
+      - WECHAT_APP_SECRET
+      - JWT_PRIVATE_KEY
+      - JWT_PUBLIC_KEY
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [app, data]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/production/Dockerfile.web
+      args:
+        VITE_AUTH_MODE: oidc
+        VITE_OIDC_AUTHORITY: ${OIDC_ISSUER_URI:?Set OIDC_ISSUER_URI}
+        VITE_OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?Set OIDC_CLIENT_ID}
+        VITE_OIDC_SCOPE: ${OIDC_SCOPE:-openid profile platform.read platform.write}
+    restart: unless-stopped
+    networks: [app]
+    security_opt: ["no-new-privileges:true"]
+  gateway:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?Set PUBLIC_DOMAIN}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [app]
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+    security_opt: ["no-new-privileges:true"]
+networks:
+  app:
+  data:
+    internal: true
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+secrets:
+  DB_APP_PASSWORD:
+    file: ./secrets/DB_APP_PASSWORD
+  POSTGRES_PASSWORD:
+    file: ./secrets/POSTGRES_PASSWORD
+  WECHAT_APP_SECRET:
+    file: ./secrets/WECHAT_APP_SECRET
+  JWT_PRIVATE_KEY:
+    file: ./secrets/JWT_PRIVATE_KEY
+  JWT_PUBLIC_KEY:
+    file: ./secrets/JWT_PUBLIC_KEY

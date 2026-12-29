@@ -12,10 +12,12 @@ import { Skeleton } from './components/ui/skeleton'
 import { Alert } from './components/ui/alert'
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel } from './components/ui/dropdown-menu'
 import './style.css'
+import { accessToken, authError, initializeAuth, productionAuth, signIn, signOut } from './auth'
 
 const api = createClient(import.meta.env.VITE_API_BASE || '', async url => {
-  const response = await fetch(url)
-  const body = await response.json()
+  const token=await accessToken()
+  const response = await fetch(url,{headers:token?{Authorization:'Bearer '+token}:{}})
+  const body = await response.json().catch(()=>({message:response.status===401?'请重新登录':'请求失败'}))
   if (!response.ok) throw new Error(body.message || '请求失败，请检查服务连接')
   return body
 })
@@ -52,6 +54,8 @@ function App() {
   const [page,setPage]=useState(1)
   const [user,setUser]=useState<User|null>(null)
   const [retry,setRetry]=useState(0)
+  const [loginError,setLoginError]=useState(authError)
+  const handleSignIn=()=>{void signIn().catch(()=>setLoginError('无法连接登录服务，请检查配置'))}
   const requestKey=JSON.stringify([route,page,search,retry])
   useEffect(()=>{const listener=()=>setRoute(location.hash.slice(1)||'login');window.addEventListener('hashchange',listener);return ()=>window.removeEventListener('hashchange',listener)},[])
   useEffect(()=>{let active=true;api.me().then(v=>{if(active)setUser(v)}).catch(()=>{});return ()=>{active=false}},[])
@@ -87,15 +91,16 @@ function App() {
     if(route==='api') return <Card className="panel">{panelHead('接口连接','当前服务健康检查结果')}<div className="detail-grid"><div><div className="detail-label">服务状态</div><Badge className="status-active">{String((data as {status:string}).status)}</Badge></div><div><div className="detail-label">接口版本</div><div className="detail-value">v1</div></div></div></Card>
     return <div className="state-box">页面不存在。<a href="#home">返回工作台</a></div>
   }
-  if(route==='login') return <div className="login-page"><Card className="login-card"><div className="login-art"><Layers3 size={44}/></div><Brand/><div><h1>进入管理控制台</h1><p className="subtitle">使用演示工作空间，查看组织与人员信息。</p></div><Button asChild size="lg"><a href="#home">进入工作台 <ArrowRight/></a></Button></Card></div>
+  if(route==='login') return <div className="login-page"><Card className="login-card"><div className="login-art"><Layers3 size={44}/></div><Brand/><div><h1>进入管理控制台</h1><p className="subtitle">{productionAuth?'使用组织账户安全登录。':'使用演示工作空间，查看组织与人员信息。'}</p></div>{loginError&&<Alert role="alert">{loginError}</Alert>}{productionAuth?<Button size="lg" onClick={handleSignIn}>安全登录 <ArrowRight/></Button>:<Button asChild size="lg"><a href="#home">进入工作台 <ArrowRight/></a></Button>}</Card></div>
+  if (productionAuth && route!=='login' && error==='登录已过期，请重新登录') return <div className="login-page"><Card className="login-card"><Brand/><p>{error}</p><Button onClick={handleSignIn}>重新登录</Button></Card></div>
   const current=route.startsWith('employee/')?'employees':route
   const title=titles[route]||'人员详情'
   return <div className="shell"><aside className="sidebar"><Brand/><div className="nav-label">工作空间</div><nav className="nav-list" aria-label="主导航">{navigation.map(({route:r,label,icon:Icon})=><a key={r} href={'#'+r} aria-label={label} className={'nav-link'+(current===r?' active':'')} aria-current={current===r?'page':undefined}><Icon size={19}/><span>{label}</span></a>)}</nav>
-    <div className="sidebar-foot"><div className="workspace-label">当前环境</div><div className="workspace-name"><span className="workspace-dot"/>演示工作空间</div><Button asChild variant="ghost" size="sm" className="mt-3"><a href="#login"><LogOut/>退出工作台</a></Button></div></aside>
-    <div className="main-area"><header className="topbar"><div className="crumb"><span>管理控制台</span><ChevronRight size={15}/><strong>{title}</strong></div><DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="account" aria-label="账户菜单"><span>{user?.name||'管理员'}</span><div className="initial size-9 rounded-full"><CircleUserRound size={21}/></div></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuLabel>演示工作空间</DropdownMenuLabel><DropdownMenuItem asChild><a href="#login"><LogOut size={16}/>退出工作台</a></DropdownMenuItem></DropdownMenuContent></DropdownMenu></header>
+    <div className="sidebar-foot"><div className="workspace-label">当前环境</div><div className="workspace-name"><span className="workspace-dot"/>{productionAuth?'组织工作空间':'演示工作空间'}</div><Button variant="ghost" size="sm" className="mt-3" onClick={()=>void signOut()}><LogOut/>退出工作台</Button></div></aside>
+    <div className="main-area"><header className="topbar"><div className="crumb"><span>管理控制台</span><ChevronRight size={15}/><strong>{title}</strong></div><DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="account" aria-label="账户菜单"><span>{user?.name||'管理员'}</span><div className="initial size-9 rounded-full"><CircleUserRound size={21}/></div></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuLabel>{productionAuth?'组织工作空间':'演示工作空间'}</DropdownMenuLabel><DropdownMenuItem onSelect={()=>void signOut()}><LogOut size={16}/>退出工作台</DropdownMenuItem></DropdownMenuContent></DropdownMenu></header>
       <main className="content"><div className="page-heading"><div className="eyebrow">FDE WORKSPACE</div><h1>{title}</h1><p className="subtitle">{descriptions[route]||'查看人员的基本信息。'}</p></div>
         {route==='employees'&&<div className="search-field mb-4"><Search size={16}/><Input aria-label="搜索姓名" placeholder="搜索姓名" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/></div>}{route.startsWith('employee/')&&<Button asChild variant="outline" size="sm" className="mb-4"><a href="#employees"><ArrowLeft/>返回人员管理</a></Button>}{renderData()}
         <div className="mt-7 flex items-center gap-2 text-xs text-muted-foreground"><ClipboardList size={14}/> FDE 管理控制台</div>
       </main></div></div>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+void initializeAuth().finally(()=>createRoot(document.getElementById('root')!).render(<App/>))

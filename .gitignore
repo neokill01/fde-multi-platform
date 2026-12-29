@@ -12,3 +12,7 @@ target/
 apps/miniapp/config/dev.js
 
 .swc/
+
+infra/production/secrets/
+infra/production/backups/
+*.dump

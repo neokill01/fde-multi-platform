@@ -1,0 +1,6 @@
+[Unit]
+Description=FDE PostgreSQL logical backup
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/fde
+ExecStart=/opt/fde/infra/production/backup.sh

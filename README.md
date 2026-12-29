@@ -18,3 +18,7 @@ apps 存放应用，packages 存放跨端共享代码，backend 存放 Java 服�
 
 ## 安全边界
 当前身份为本地固定演示身份。正式部署前必须接入认证授权，完成跨租户隔离测试，并配置 HTTPS、密钥管理与允许的访问域名。
+
+## 生产部署
+
+生产编排、身份配置、小程序发布及备份恢复步骤见 [生产部署与运维](docs/local-development/production-deployment.md)。本地演示启动方式保持不变。

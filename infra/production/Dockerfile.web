@@ -1,0 +1,20 @@
+FROM node:24.23.0-bookworm-slim AS build
+WORKDIR /build
+RUN corepack enable && corepack prepare pnpm@10.11.0 --activate
+COPY . .
+RUN pnpm install --frozen-lockfile --filter admin...
+ARG VITE_AUTH_MODE=oidc
+ARG VITE_OIDC_AUTHORITY
+ARG VITE_OIDC_CLIENT_ID
+ARG VITE_OIDC_SCOPE
+ENV VITE_AUTH_MODE=$VITE_AUTH_MODE \
+    VITE_OIDC_AUTHORITY=$VITE_OIDC_AUTHORITY \
+    VITE_OIDC_CLIENT_ID=$VITE_OIDC_CLIENT_ID \
+    VITE_OIDC_SCOPE=$VITE_OIDC_SCOPE
+RUN test "$VITE_AUTH_MODE" = oidc && test -n "$VITE_OIDC_AUTHORITY" && test -n "$VITE_OIDC_CLIENT_ID" \
+    && pnpm --filter admin build
+
+FROM nginx:1.28.0-alpine
+COPY infra/production/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /build/apps/admin/dist /usr/share/nginx/html
+EXPOSE 80

@@ -20,6 +20,7 @@ import '@taroify/core/skeleton/index.css'
 import '@taroify/core/tabbar/index.css'
 import '@taroify/core/tag/index.css'
 import './index.less'
+import { clearMiniAccessToken, miniAccessToken } from '../../auth'
 import { createClient } from '@fde/api-client'
 import type { Department, DepartmentDetail, Employee, Page, Organization, User } from '@fde/types'
 import homeBlue from '../../assets/home-blue.png'
@@ -36,7 +37,8 @@ import searchSlate from '../../assets/search-slate.png'
 import brandWhite from '../../assets/brand-white.png'
 
 const api=createClient(__FDE_API_BASE__,async url=>{
-  const result=await Taro.request({url})
+  const token=await miniAccessToken()
+  const result=await Taro.request({url,header:token?{Authorization:'Bearer '+token}:{}})
   if(result.statusCode>=400) throw new Error('请求失败，请检查服务连接')
   return result.data
 })
@@ -66,6 +68,8 @@ export default function Home() {
   const [status,setStatus]=useState('')
   const [page,setPage]=useState(1)
   const [retry,setRetry]=useState(0)
+  const [loginError,setLoginError]=useState('')
+  const [loggingIn,setLoggingIn]=useState(false)
   const [history,setHistory]=useState<{screen:Screen;id:number}[]>([])
   const requestKey=JSON.stringify([screen,id,page,search,status,retry])
   useEffect(()=>{
@@ -76,6 +80,12 @@ export default function Home() {
     return ()=>{active=false}
   },[screen,id,page,search,status,retry,requestKey])
   const navigate=(next:Screen)=>{setScreen(next);Taro.pageScrollTo({scrollTop:0,duration:0}).catch(()=>{})}
+  const login=async()=>{
+    setLoggingIn(true);setLoginError('')
+    try { await miniAccessToken(); navigate('home') }
+    catch (e) { setLoginError(e instanceof Error?e.message:'登录失败') }
+    finally { setLoggingIn(false) }
+  }
   const selectTab=(next:Tab)=>{setHistory([]);navigate(next)}
   const detail=(kind:'department'|'employee',value:number)=>{setHistory(h=>[...h,{screen,id}]);setId(value);navigate(kind)}
   const goBack=()=>{const previous=history[history.length-1];setHistory(h=>h.slice(0,-1));if(previous){setId(previous.id);navigate(previous.screen)}else navigate('home')}
@@ -134,14 +144,15 @@ export default function Home() {
     if(screen==='profile') {
       const user=data as User
       return <><View className="profile-card"><View className="profile-avatar"><Text>{user.name.slice(0,1)}</Text></View><Text className="profile-name">{user.name}</Text><Text className="row-caption">当前工作空间成员</Text></View>
-        <Button block variant="outlined" onClick={()=>{setSearch('');setStatus('');setPage(1);navigate('login')}}>退出工作台</Button></>
+        <Button block variant="outlined" onClick={()=>{clearMiniAccessToken();setSearch('');setStatus('');setPage(1);navigate('login')}}>退出工作台</Button></>
     }
   }
   const headings:Record<Screen,[string,string]>={login:['进入工作空间','组织与人员管理'],home:['工作台','组织概况与常用功能'],tree:['组织架构','浏览组织层级与部门'],employees:['人员管理','查询人员与所属部门'],profile:['个人中心','查看当前账户'],department:['部门详情','查看部门及成员'],employee:['人员详情','查看人员基本信息']}
   return <ConfigProvider theme={theme}><View className={'app-page'+(screen==='login'?' login-screen':'')}>
     {screen==='login'?<View className="login-card"><View className="login-mark"><Icon src={brandWhite}/></View>
       <Text className="login-brand">FDE</Text><Text className="login-title">进入工作空间</Text><Text className="login-caption">查看组织架构与人员信息</Text>
-      <Button block color="primary" size="large" onClick={()=>navigate('home')}>进入工作台</Button></View>:
+      {loginError&&<Text className="login-caption">{loginError}</Text>}
+      <Button block color="primary" size="large" loading={loggingIn} onClick={()=>void login()}>{__FDE_AUTH_MODE__==='wechat'?'微信登录':'进入工作台'}</Button></View>:
     <><View className="page-content">
       {(screen==='department'||screen==='employee')&&<View className="back-link" onClick={goBack}><Icon src={backBlue} small/><Text>返回</Text></View>}
       <View className="page-heading"><Text className="page-eyebrow">FDE WORKSPACE</Text><Text className="page-title">{headings[screen][0]}</Text><Text className="page-caption">{headings[screen][1]}</Text></View>

@@ -8,7 +8,7 @@ import java.util.Map;
 public class DirectoryController {
   private final DirectoryService service;
   public DirectoryController(DirectoryService service) { this.service=service; }
-  @GetMapping("/health") public Object health() { return Api.ok(Map.of("status","UP")); }
+  @GetMapping("/health") public Object health() { service.checkHealth(); return Api.ok(Map.of("status","UP")); }
   @GetMapping("/organizations/current") public Object organization() { return Api.ok(service.organization()); }
   @GetMapping("/departments/tree") public Object tree() { return Api.ok(service.tree()); }
   @GetMapping("/departments/{id}") public Object department(@PathVariable long id) { return Api.ok(service.department(id)); }
