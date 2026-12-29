@@ -18,6 +18,8 @@
 | Envelope | 统一响应结构 `success/code/message/data/traceId` | `common/Api.java:8`、`packages/types/src/index.ts:1` |
 | workspace 协议 | pnpm 本地包引用 `workspace:*`，应用直接编译共享包 TS 源码 | `apps/admin/package.json:13-17`、`docs/acceptance/phase-1.md:24` |
 | `VITE_AUTH_MODE` / `TARO_APP_AUTH_MODE` | 前端认证模式开关：Web 为 `demo`/`oidc`，小程序为 `demo`/`wechat` | `apps/admin/src/auth.ts:3`、`apps/miniapp/config/index.ts:3` |
+| shadcn/ui | Web 管理后台 UI 组件库，New York 注册表，组件源码入库于 `apps/admin/src/components/ui`，基于 Radix UI、Tailwind CSS、Lucide | `ADR-0003:5-7`、`apps/admin/package.json:18-26` |
+| Taroify | 微信小程序 UI 组件库，固定 `@taroify/core@1.1.0`，按组件引入样式并通过 ConfigProvider 设主题 | `ADR-0003:9`、`apps/miniapp/package.json:19` |
 
 ## 常见问题（FAQ）
 
