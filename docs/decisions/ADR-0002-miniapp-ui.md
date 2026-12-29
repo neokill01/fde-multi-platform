@@ -1,5 +1,7 @@
 # ADR 0002 小程序组件库与主题
 
+状态：已由 ADR 0003 替代。以下保留历史选型记录。
+
 ## 决策
 小程序选择 **NutUI React Taro**，包名为 `@nutui/nutui-react-taro`。以固定版本 `4.0.0` 作为接入验证起点。当前工程为 Taro 4.1.9、React 18.3.1，包声明的 React peer 范围包含 React 18。
 
