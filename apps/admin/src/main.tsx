@@ -11,22 +11,24 @@ const api = createClient(import.meta.env.VITE_API_BASE || '', async url => {
 })
 function App() {
   const [route,setRoute] = useState(location.hash.slice(1) || 'login')
-  const [data,setData] = useState<unknown>(null)
+  const [result,setData] = useState<{key:string;value:unknown}|null>(null)
   const [error,setError] = useState('')
   const [search,setSearch] = useState('')
   const [page,setPage] = useState(1)
+  const requestKey=JSON.stringify([route,page,search])
   useEffect(()=>{const listener=()=>setRoute(location.hash.slice(1)||'login'); window.addEventListener('hashchange',listener); return ()=>window.removeEventListener('hashchange',listener)},[])
   useEffect(()=>{
     let active=true
     setData(null); setError('')
     const request=route==='directory'?api.tree():route==='employees'?api.employees(page,20,search):route==='api'?api.health():route==='home'?api.organization():route.startsWith('employee/')?api.employee(Number(route.split('/')[1])):null
-    if(request) request.then(value=>{if(active)setData(value)}).catch((e:Error)=>{if(active)setError(e.message)})
+    if(request) request.then(value=>{if(active)setData({key:requestKey,value})}).catch((e:Error)=>{if(active)setError(e.message)})
     return ()=>{active=false}
-  },[route,page,search])
+  },[route,page,search,requestKey])
   const tree=(nodes:Department[]):React.ReactNode=><ul>{nodes.map(d=><li key={d.id}>{d.name}{d.children.length>0&&tree(d.children)}</li>)}</ul>
   const renderData=()=>{
     if(error) return <p role="alert">{error}</p>
-    if(!data) return <p>加载中…</p>
+    if(!result || result.key!==requestKey) return <p>加载中…</p>
+    const data=result.value
     if(route==='home') return <p>{(data as Organization).name}</p>
     if(route==='directory') return tree(data as Department[])
     if(route==='employees') {const p=data as Page<Employee>;return <><table><thead><tr><th>姓名</th><th>部门</th><th>岗位</th><th>状态</th></tr></thead><tbody>{p.records.map(e=><tr key={e.id}><td><a href={'#employee/'+e.id}>{e.name}</a></td><td>{e.departmentName}</td><td>{e.position}</td><td>{e.status==='ACTIVE'?'在职':'停用'}</td></tr>)}</tbody></table>{!p.records.length&&<p>暂无人员</p>}<p>共 {p.total} 人</p><button disabled={page===1} onClick={()=>setPage(page-1)}>上一页</button> <button disabled={page*20>=p.total} onClick={()=>setPage(page+1)}>下一页</button></>}

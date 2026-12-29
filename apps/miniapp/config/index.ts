@@ -5,5 +5,5 @@ export default defineConfig({
   sourceRoot:'src', outputRoot:'dist', framework:'react', compiler:'webpack5',
   plugins:['@tarojs/plugin-framework-react','@tarojs/plugin-platform-weapp'],
   copy:{patterns:[{from:'project.config.json',to:'dist/project.config.json'}]},
-  defineConstants:{}, mini:{compile:{include:[path.resolve(__dirname,'../../../packages')]}}, h5:{}
+  defineConstants:{__FDE_API_BASE__:JSON.stringify(process.env.TARO_APP_API_BASE || 'http://localhost:8080')}, mini:{compile:{include:[path.resolve(__dirname,'../../../packages')]}}, h5:{}
 })
