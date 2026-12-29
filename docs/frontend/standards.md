@@ -12,6 +12,10 @@
 
 新增页面应覆盖加载、空数据和错误状态。小程序改动需编译微信版本，并在微信开发者工具检查导航、样式和安全区域。详细决策见 [ADR 0003](../decisions/ADR-0003-web-miniapp-ui.md)。
 
+## shadcn/ui 技能
+
+官方技能安装在 `.agents/skills/shadcn`。Web 开发从 `apps/admin` 读取 `components.json`，运行 `pnpm dlx shadcn@latest info --json` 查看项目配置，使用 `pnpm dlx shadcn@latest docs <组件名>` 查询文档。新增组件前检查已有源码，保留现有 Radix 和 Lucide 配置。
+
 ## Taroify API 查询
 
 仓库根目录固定安装 `@taroify/cli@1.1.0`，Codex 技能位于 `.agents/skills/taroify`。安装工作区依赖后可直接查询。若环境提供 `taroify_*` MCP 工具，优先使用该工具。
