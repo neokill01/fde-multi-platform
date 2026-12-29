@@ -16,3 +16,4 @@ apps/miniapp/config/dev.js
 infra/production/secrets/
 infra/production/backups/
 *.dump
+.workbuddy/
