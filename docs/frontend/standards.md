@@ -15,3 +15,16 @@
 ## shadcn/ui 技能
 
 官方技能安装在 `.agents/skills/shadcn`。Web 开发从 `apps/admin` 读取 `components.json`，运行 `pnpm dlx shadcn@latest info --json` 查看项目配置，使用 `pnpm dlx shadcn@latest docs <组件名>` 查询文档。新增组件前检查已有源码，保留现有 Radix 和 Lucide 配置。
+
+## Taroify API 查询
+
+仓库根目录固定安装 `@taroify/cli@1.1.0`，Codex 技能位于 `.agents/skills/taroify`。安装工作区依赖后可直接查询。若环境提供 `taroify_*` MCP 工具，优先使用该工具。
+
+```sh
+pnpm exec taroify search 上传 --format json
+pnpm exec taroify info Button --format json
+pnpm exec taroify demo Button --full --format json
+pnpm exec taroify token Button --format json
+```
+
+查询组件及子组件的实际 API 和示例后再修改页面。主题变量以 `token` 返回的公开配置为准。
