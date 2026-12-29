@@ -1,12 +1,12 @@
 # 知识库体检报告与治理规范
 
-> 体检日期：2026-12-29 ｜ 依据：仓库 `main` @ `aadfe64` 全量盘点与代码交叉核对 ｜ 下次体检：2027-03-29
+> 体检日期：2026-12-29 ｜ 依据：仓库 `main` @ `aadfe64` 全量盘点与代码交叉核对（2026-12-29 复核至 `8719f45`） ｜ 下次体检：2027-03-29
 
 ## 一、结论（先给结果）
 
 工程代码约 1490 行（TS/TSX/Java/SQL），文档共 21 篇 Markdown / 273 行，其中 `docs/` 下 16 篇 / 230 行、**8 篇仅 2 行占位（占 50%）**。主要问题不是「乱」，而是**工程事实层过薄**：模块职责、接口清单、数据字典、术语表、FAQ 在文档中缺失或散落在一句话里，另有 4 处文档与代码不一致。
 
-建议：**保留现有目录结构，不推倒重来**；补齐工程事实层与首页索引（本轮已完成 6 篇新增文档），对 4 处不一致项授权后做定点修订，后续新建文件按统一命名与准入规则执行。
+建议：**保留现有目录结构，不推倒重来**；补齐工程事实层与首页索引（已完成 6 篇新增文档），4 处不一致项已于 2026-12-29 全部定点修订闭环，2 项待确认处置已明确「不改名、不合并」，后续新建文件按统一命名与准入规则执行。
 
 ## 二、盘点结果
 
@@ -21,14 +21,14 @@
 
 ## 三、问题清单（按影响面排序）
 
-### P1 文档与代码不一致（4 项，须修订）
+### P1 文档与代码不一致（4 项，✅ 已全部修订闭环）
 
-| 文档 | 文档描述 | 代码现状（事实） | 建议处理 |
-|------|---------|-----------------|---------|
+| 文档 | 原文档描述 | 代码现状（事实） | 处理结果 |
+|------|-----------|-----------------|---------|
 | `docs/decisions/ADR-0001-stack.md:1` | 「Web 使用原生 HTML 和 CSS，避免引入组件库依赖」 | Web 已引入 shadcn/ui、Radix UI、Tailwind CSS（`apps/admin/package.json:18-26`、`ADR-0003:5-7`） | ✅ 已处理（2026-12-29）：顶部补「部分已被 ADR-0003 替代」标注，保留历史原文 |
-| `docs/local-development/setup.md:6` | 接口清单仅概括描述，未列具体路径与微信登录 | 共 9 个端点，含 `POST /api/v1/auth/wechat`（`WechatAuthController.java:43`） | 指向 [接口清单](../architecture/api-catalog.md)，原句保留为摘要 |
-| `docs/backend/standards.md:1` | 「统一响应包含 success/code/message/data/traceId」未说明例外 | 401/403 由 Spring Security 返回空响应；429 返回 `RATE_LIMITED`（`WechatAuthController.java:45-46`、`ProductionSecurityConfig.java:60-66`） | 补充错误响应例外与 traceId 来源说明 |
-| `docs/architecture/overview.md:1` | 「Redis 为可选服务」 | compose 存在 `optional` profile，但代码无 Redis 客户端依赖与调用（`docker-compose.yml:15-23`） | 补注「当前代码未接入缓存」 |
+| `docs/local-development/setup.md:6` | 接口清单仅概括描述，未列具体路径与微信登录 | 共 9 个端点，含 `POST /api/v1/auth/wechat`（`WechatAuthController.java:43`） | ✅ 已处理（2026-12-29）：补指向 [接口清单](../architecture/api-catalog.md) 的链接，原句保留为摘要 |
+| `docs/backend/standards.md:1` | 「统一响应包含 success/code/message/data/traceId」未说明例外 | 401/403 由 Spring Security 返回空响应；429 返回 `RATE_LIMITED`（`WechatAuthController.java:45-46`、`ProductionSecurityConfig.java:60-66`） | ✅ 已处理（2026-12-29）：补错误响应例外与 traceId 来源说明 |
+| `docs/architecture/overview.md:1` | 「Redis 为可选服务」 | compose 存在 `optional` profile，但代码无 Redis 客户端依赖与调用（`docker-compose.yml:15-23`） | ✅ 已处理（2026-12-29）：补注「当前代码未接入缓存」 |
 
 > 另有适用范围提示：`README.md:10` 的 Swagger UI 地址仅非生产可用（`application-production.yml:8-12` 关闭），已在 [接口清单](../architecture/api-catalog.md) 与 [FAQ](../architecture/glossary.md) 中标注。
 
@@ -79,17 +79,17 @@
 | 过期处理 | 四象限处置：完全一致→删多余；近似互补→合并并标注来源；被取代→归档只读；时效失效→归档或删除（需用户确认） |
 | 定期体检 | 每季度一次（下次：**2027-03-29**），或在大版本/生产上线后追加一次；按 P1→P4 顺序复核不一致清单 |
 
-## 六、待授权处置清单（本轮未执行任何移动 / 重命名 / 删除）
+## 六、待授权处置清单（2026-12-29 已全部闭环）
 
-| 原路径 | 建议动作 | 依据与风险 |
-|--------|---------|-----------|
-| `docs/backend/standards.md` | 补错误响应例外与 traceId 说明 | 与 `Api.java`、`WechatAuthController.java` 不一致 |
-| `docs/local-development/setup.md` | 接口段落增加指向 `api-catalog.md` 的链接 | 避免两处维护同一清单 |
-| `docs/architecture/overview.md` | 补一句「Redis 当前未接入」 | 与代码现状对齐 |
-| `docs/ai/architecture.md`、`project-context.md`、`workflows.md` | **待确认**：三篇均为 2 行占位，是否合并为 `docs/ai/overview.md` | 合并会改变路径，需确认无外部引用 |
-| `docs/acceptance/phase-1.md`、`dual-ui.md`、`production-deployment.md` | **待确认**：是否补日期前缀统一命名 | 倾向暂不改名，避免断链；通过 INDEX 导航即可 |
+| 原路径 | 建议动作 | 依据与风险 | 最终处置 |
+|--------|---------|-----------|---------|
+| `docs/backend/standards.md` | 补错误响应例外与 traceId 说明 | 与 `Api.java`、`WechatAuthController.java` 不一致 | ✅ 已修订，补 401/403/429/业务错误与 traceId 来源 |
+| `docs/local-development/setup.md` | 接口段落增加指向 `api-catalog.md` 的链接 | 避免两处维护同一清单 | ✅ 已修订，补链接并声明本节为摘要 |
+| `docs/architecture/overview.md` | 补一句「Redis 当前未接入」 | 与代码现状对齐 | ✅ 已修订，补注无 Redis 客户端依赖 |
+| `docs/ai/architecture.md`、`project-context.md`、`workflows.md` | 三篇均为 2 行占位，是否合并为 `docs/ai/overview.md` | 合并会改变路径，需确认无外部引用 | ✅ 已确认**不合并**：保留原始文档 3.4 对应路径，`workflows.md` 已承载 PR 红线且被 INDEX 引用，后续各自扩充 |
+| `docs/acceptance/phase-1.md`、`dual-ui.md`、`production-deployment.md` | 是否补日期前缀统一命名 | 改名会产生断链 | ✅ 已确认**不改名**：存量不足 50 篇，靠 INDEX 导航；日期前缀仅对新增验收记录生效 |
 
-> 边界声明：截至 2026-12-29，工程知识库只做新增与索引登记（工程事实层 6 篇 + 溯源原件与索引 + `docs/INDEX.md` 导航更新），未移动、重命名或删除任何既有文件，也未改写既有规范/ADR 正文。上表须经明确授权后执行。
+> 边界声明：截至 2026-12-29，工程知识库**未移动、重命名或删除任何既有文件**；仅对上述 3 篇既有文档做定点补充、对 `ADR-0001` 补替代状态标注，其余规范与 ADR 历史正文保持原样。
 
 ## 七、溯源原件同步记录（2026-12-29）
 
@@ -102,3 +102,9 @@
 - 明确并统一现行基线：**Web = shadcn/ui**（`apps/admin/src/components/ui`、`components.json`），**微信小程序 = Taroify**（`@taroify/core@1.1.0`），以 ADR-0003 为决策源。
 - 已处理 P1 第 1 项：`ADR-0001` 顶部补「部分已被 ADR-0003 替代」标注，历史原文保留；`docs/INDEX.md` 与本报告同步更新状态。
 - 增量完善：`docs/frontend/standards.md` 补组件库版本、配置路径与「不混用、不新增第二套」红线；`AGENTS.md` 工程规则同步该约束；`docs/architecture/glossary.md` 补 `shadcn/ui`、`Taroify` 术语。
+
+## 九、P1 闭环与待确认项结论（2026-12-29）
+
+- 修订剩余 3 处不一致：`setup.md`（接口清单指向 `api-catalog.md`）、`backend/standards.md`（错误响应例外与 traceId 来源）、`architecture/overview.md`（Redis 未接入）；至此 P1 四项全部关闭。
+- 确认两项不执行：`docs/ai/` 三篇保留不合并、`docs/acceptance/` 三篇不补日期前缀；命名规范仅对新增文件生效。
+- 本轮未改动任何源代码、构建配置或数据库迁移；下次季度体检仍为 **2027-03-29**。
