@@ -4,5 +4,5 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  server: { proxy: { '/api': { target: 'http://localhost:8080' } } }
+  server: { proxy: { '/api': { target: process.env.FDE_API_PROXY || 'http://localhost:8080' } } }
 })
