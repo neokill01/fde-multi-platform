@@ -11,3 +11,7 @@
 主题语义色：Web 维护在 `apps/admin/src/style.css`，小程序维护在页面的 `ConfigProvider` 与 `index.less`。跨端保持主色 `#205FCD`、背景 `#F5F7FB`、正文 `#18263E`、辅助文字 `#64748B` 与状态色一致，布局按屏幕和操作方式分别实现。**两端各只使用一种组件库，禁止混用或引入第二套组件库；变更须新增 ADR 并标注替代关系。**
 
 新增页面应覆盖加载、空数据和错误状态。小程序改动需编译微信版本，并在微信开发者工具检查导航、样式和安全区域。详细决策见 [ADR 0003](../decisions/ADR-0003-web-miniapp-ui.md)。
+
+## shadcn/ui 技能
+
+官方技能安装在 `.agents/skills/shadcn`。Web 开发从 `apps/admin` 读取 `components.json`，运行 `pnpm dlx shadcn@latest info --json` 查看项目配置，使用 `pnpm dlx shadcn@latest docs <组件名>` 查询文档。新增组件前检查已有源码，保留现有 Radix 和 Lucide 配置。

@@ -10,6 +10,10 @@
 ## 工程规则
 使用固定版本和 workspace 依赖。TypeScript 开启 strict，避免 any。UI 组件库固定为：Web 使用 shadcn/ui，微信小程序使用 Taroify（`@taroify/core@1.1.0`），不得混用或新增第二套组件库，变更须新增 ADR。页面负责展示与交互，请求通过 api-client。后端 Controller 校验输入，Service 管理事务和业务规则，数据查询必须包含租户条件。使用服务端可信身份解析租户，演示身份仅限本地。错误对用户提供清晰提示，日志保留追踪信息并排除凭据。
 
+## Web shadcn/ui 开发
+- 使用仓库内 `.agents/skills/shadcn` 技能。以 `apps/admin/components.json` 为准，复用已有组件和主题。
+- 在 `apps/admin` 目录执行 `pnpm dlx shadcn@latest info --json` 获取项目配置，使用 `docs` 查询组件文档。
+
 ## 变更与验证
 先阅读相关代码，控制修改范围。跨包变更检查所有使用方。运行 pnpm lint、pnpm typecheck、pnpm test、pnpm build 和后端 ./mvnw test，报告实际结果和风险。禁止提交 .env、密钥和真实个人信息。破坏性操作和范围扩大需获得确认。重要决策写入 docs/decisions。
 
