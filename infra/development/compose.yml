@@ -16,7 +16,7 @@ services:
   api:
     build:
       context: ../..
-      dockerfile: infra/production/Dockerfile.api
+      dockerfile: infra/development/Dockerfile.api
     environment:
       SPRING_PROFILES_ACTIVE: local
       DATABASE_URL: jdbc:postgresql://postgres:5432/platform
