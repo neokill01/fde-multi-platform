@@ -25,7 +25,7 @@
 
 | 文档 | 文档描述 | 代码现状（事实） | 建议处理 |
 |------|---------|-----------------|---------|
-| `docs/decisions/ADR-0001-stack.md:1` | 「Web 使用原生 HTML 和 CSS，避免引入组件库依赖」 | Web 已引入 shadcn/ui、Radix UI、Tailwind CSS（`apps/admin/package.json:18-26`、`ADR-0003:5-7`） | 在 ADR-0001 顶部补「Web 组件选型已被 ADR-0003 替代」标注，保留历史原文 |
+| `docs/decisions/ADR-0001-stack.md:1` | 「Web 使用原生 HTML 和 CSS，避免引入组件库依赖」 | Web 已引入 shadcn/ui、Radix UI、Tailwind CSS（`apps/admin/package.json:18-26`、`ADR-0003:5-7`） | ✅ 已处理（2026-12-29）：顶部补「部分已被 ADR-0003 替代」标注，保留历史原文 |
 | `docs/local-development/setup.md:6` | 接口清单仅概括描述，未列具体路径与微信登录 | 共 9 个端点，含 `POST /api/v1/auth/wechat`（`WechatAuthController.java:43`） | 指向 [接口清单](../architecture/api-catalog.md)，原句保留为摘要 |
 | `docs/backend/standards.md:1` | 「统一响应包含 success/code/message/data/traceId」未说明例外 | 401/403 由 Spring Security 返回空响应；429 返回 `RATE_LIMITED`（`WechatAuthController.java:45-46`、`ProductionSecurityConfig.java:60-66`） | 补充错误响应例外与 traceId 来源说明 |
 | `docs/architecture/overview.md:1` | 「Redis 为可选服务」 | compose 存在 `optional` profile，但代码无 Redis 客户端依赖与调用（`docker-compose.yml:15-23`） | 补注「当前代码未接入缓存」 |
@@ -83,7 +83,6 @@
 
 | 原路径 | 建议动作 | 依据与风险 |
 |--------|---------|-----------|
-| `docs/decisions/ADR-0001-stack.md` | 顶部补一行替代状态标注 | 与 ADR-0003 冲突；仅补 1 行，不改写历史决策 |
 | `docs/backend/standards.md` | 补错误响应例外与 traceId 说明 | 与 `Api.java`、`WechatAuthController.java` 不一致 |
 | `docs/local-development/setup.md` | 接口段落增加指向 `api-catalog.md` 的链接 | 避免两处维护同一清单 |
 | `docs/architecture/overview.md` | 补一句「Redis 当前未接入」 | 与代码现状对齐 |
@@ -97,3 +96,9 @@
 - 已原样归档 `FDE_多项目开发工程_工程建设与本地搭建实施文档_V1.1.docx` 至 `docs/source/`，SHA-256 与来源文件一致（`18bbd5ba…cdb0f`），并新增 [溯源索引](../source/README.md)。
 - 溯源差异：文件名标 V1.1、封面标 V1.0；原件第 1.2 节「暂不展开生产级部署架构」「暂不建设知识库」，与当前已建成的生产编排和本知识库形成阶段演进差异，已在溯源索引逐条对照。
 - 后续规则：原件只读，新增原件按「文件名 + SHA-256 + 归档日期 + 与现行工程差异」登记；原件与代码冲突时采信代码。
+
+## 八、双端组件库基线同步（2026-12-29）
+
+- 明确并统一现行基线：**Web = shadcn/ui**（`apps/admin/src/components/ui`、`components.json`），**微信小程序 = Taroify**（`@taroify/core@1.1.0`），以 ADR-0003 为决策源。
+- 已处理 P1 第 1 项：`ADR-0001` 顶部补「部分已被 ADR-0003 替代」标注，历史原文保留；`docs/INDEX.md` 与本报告同步更新状态。
+- 增量完善：`docs/frontend/standards.md` 补组件库版本、配置路径与「不混用、不新增第二套」红线；`AGENTS.md` 工程规则同步该约束；`docs/architecture/glossary.md` 补 `shadcn/ui`、`Taroify` 术语。

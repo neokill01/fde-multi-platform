@@ -45,7 +45,7 @@ pnpm Workspace + Turborepo 管理 React Web 与 Taro 微信小程序，两端共
 
 ## 阅读时的已知提示
 
-- **ADR 状态**：`ADR-0002` 正文已声明被 `ADR-0003` 替代；`ADR-0001` 中「Web 使用原生 HTML 和 CSS」同样已被 `ADR-0003` 替代，但原文未标注，以 `ADR-0003` 与 `apps/admin/package.json` 为准。
+- **ADR 状态**：`ADR-0001`（Web 原生组件部分）与 `ADR-0002`（NutUI 选型）均已在正文标注被 `ADR-0003` 替代；现行双端 UI 为 **Web = shadcn/ui、小程序 = Taroify**，以 [ADR-0003](decisions/ADR-0003-web-miniapp-ui.md) 与 [前端规范](frontend/standards.md) 为准。
 - **安全边界**：本地演示身份固定为租户 `1`（`TenantContext.java:15`）；生产必须启用 OIDC / 微信登录并通过跨租户测试，详见 [生产部署与运维](local-development/production-deployment.md)。
 - **同名不同职**：`local-development/production-deployment.md` 是操作手册，`acceptance/production-deployment.md` 是验收记录，查询时按目的区分。
 - **溯源原件**：`source/` 中的建设实施文档为第一阶段历史基线（文件名 V1.1、封面 V1.0），组件库、后端包结构、接口数量与生产部署已演进；冲突时以现行代码与 ADR-0003 为准，详见 [溯源对照](source/README.md)。
