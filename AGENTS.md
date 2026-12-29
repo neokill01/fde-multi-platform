@@ -19,6 +19,10 @@
 - 优先使用可用的 `taroify_*` MCP 工具查询组件。没有该工具时，使用仓库固定版本的 `pnpm exec taroify`。查询 Props、事件、子组件和示例后再编码，程序化查询使用 `--format json`。
 - 定制主题前查询 `token`，优先使用公开的 ConfigProvider 配置和 CSS 变量。区分 Taroify Props 与微信端原生能力。
 
+## 本地环境与 Agent
+- 搭建或启动环境时先阅读 [Agent 搭建指南](docs/local-development/agent-onboarding.md)，优先使用 Docker 辅助脚本。
+- 主动执行已授权的检查、安装、启动和验证。系统授权、账号登录、许可和重启由用户配合。保留已有数据，不输出凭据。
+
 ## 变更与验证
 先阅读相关代码，控制修改范围。跨包变更检查所有使用方。运行 pnpm lint、pnpm typecheck、pnpm test、pnpm build 和后端 ./mvnw test，报告实际结果和风险。禁止提交 .env、密钥和真实个人信息。破坏性操作和范围扩大需获得确认。重要决策写入 docs/decisions。
 

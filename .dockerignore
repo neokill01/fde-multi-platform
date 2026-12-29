@@ -12,3 +12,6 @@
 **/*.pem
 **/*.key
 **/*.log
+
+.fde-dev
+**/.fde-dev

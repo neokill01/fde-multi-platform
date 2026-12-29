@@ -1,0 +1,60 @@
+name: fde-local-dev
+services:
+  postgres:
+    image: postgres:16.10
+    environment:
+      POSTGRES_DB: platform
+      POSTGRES_USER: platform
+      POSTGRES_PASSWORD: local_dev_only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U platform -d platform"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/development/Dockerfile.api
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DATABASE_URL: jdbc:postgresql://postgres:5432/platform
+      DATABASE_USER: platform
+      POSTGRES_PASSWORD: local_dev_only
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/v1/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+      start_period: 20s
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/development/Dockerfile.web
+    environment:
+      FDE_API_PROXY: http://api:8080
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "1000"
+    ports: ["127.0.0.1:5173:5173"]
+    volumes:
+      - ../../apps/admin/src:/workspace/apps/admin/src
+      - ../../packages/api-client/src:/workspace/packages/api-client/src
+      - ../../packages/business/src:/workspace/packages/business/src
+      - ../../packages/schemas/src:/workspace/packages/schemas/src
+      - ../../packages/types/src:/workspace/packages/types/src
+      - ../../packages/utils/src:/workspace/packages/utils/src
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+volumes:
+  pgdata:
