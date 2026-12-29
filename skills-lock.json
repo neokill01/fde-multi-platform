@@ -1,0 +1,10 @@
+{
+  "skills": {
+    "taroify": {
+      "computedHash": "f841c872617ff838c04659e2653b44771d7a346fb9dad02786d379ca7d75a214",
+      "source": "./node_modules/@taroify/cli/skills/taroify",
+      "sourceType": "local"
+    }
+  },
+  "version": 2
+}
