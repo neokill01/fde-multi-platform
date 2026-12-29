@@ -2,6 +2,8 @@
 
 适用于 macOS 和 Windows。提供容器和本机两种启动方式。
 
+如需 AI 协助安装和启动，参见 [Agent 搭建指南](agent-onboarding.md)。
+
 ## 推荐方式：轻量容器启动
 
 只需安装并启动 [Docker Desktop](https://www.docker.com/products/docker-desktop/)，然后双击根目录的 **启动容器环境.command**（Mac）或 **启动容器环境.cmd**（Windows）。首次会下载镜像并构建 Web 和后端，需联网。完成后自动打开管理后台。

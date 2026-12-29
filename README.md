@@ -3,7 +3,7 @@ FDE Engineering Workspace 是面向多项目的研发工作区。首个示例覆
 
 ## 快速启动
 
-推荐使用 [Mac / Windows 双击启动指南](docs/local-development/quick-start.md)。支持 Docker Desktop 和免容器两种方式。
+推荐使用 [Mac / Windows 双击启动指南](docs/local-development/quick-start.md)。支持 Docker Desktop 和免容器两种方式。也可让 Agent 按 [搭建指南](docs/local-development/agent-onboarding.md) 协助安装和启动。
 
 ### 手动启动（可选）
 准备 Node 24.23.0、pnpm 10.11.0、JDK 21、Docker 和微信开发者工具。
