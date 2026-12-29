@@ -17,3 +17,6 @@ infra/production/secrets/
 infra/production/backups/
 *.dump
 .workbuddy/
+
+# Local quick-start configuration and tools
+.fde-dev/
